@@ -3,3 +3,4 @@ plotly>=6.0
 pandas
 snowflake-connector-python
 cryptography
+openpyxl

@@ -11,3 +11,6 @@ flask_stderr.log
 # local-only tunnel tooling (ngrok.yml holds a live authtoken; binaries are huge
 # and Windows-specific; none of this is needed on Vercel)
 tools/
+
+.vercel
+.env*

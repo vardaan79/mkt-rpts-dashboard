@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Table Explorer — CUSTOM_MKT_RPTS{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="breadcrumb">Reports <span class="crumb-sep">›</span> Tools <span class="crumb-sep">›</span> Table Explorer</div>
+  <div class="title-row">
+    <div class="title-icon" style="color:#6D3FD1;background:color-mix(in srgb, #6D3FD1 16%, white);"><svg style="width:20px;height:20px;"><use href="#i-search"/></svg></div>
+    <h1>Table Explorer</h1>
+  </div>
+  <div class="subtitle">Pick any of the 72 tables, filter on any combination of columns, run live against Snowflake.</div>
+</div>
+
+<div class="chart-card" style="margin-bottom:16px;">
+  <div class="chart-card-title" style="margin-bottom:12px;">Table &amp; filters</div>
+  <div class="form-row">
+    <select id="family-select" class="field"></select>
+    <select id="table-select" class="field"></select>
+    <span id="table-meta-info" class="meta-chip"></span>
+  </div>
+  <div id="filter-form" class="form-row" style="margin-top:12px; flex-wrap:wrap;"></div>
+  <div class="form-row" style="margin-top:14px; flex-wrap:wrap;">
+    <button class="btn-primary" id="btn-run" style="--accent:#6D3FD1;"><svg style="width:13px;height:13px;"><use href="#i-chevron"/></svg> Run query (preview)</button>
+    <label class="meta-chip">Preview rows <input type="number" id="limit-input" value="10000" min="100" max="100000" step="500" class="inline-num"></label>
+    <button class="btn-ghost" id="btn-download-full" title="Downloads the COMPLETE table for the filters above — no row limit"><svg style="width:13px;height:13px;"><use href="#i-download"/></svg> Download Full Table (CSV, no limit)</button>
+  </div>
+</div>
+
+<div id="result-area"></div>
+
+<div class="chart-card" style="margin-bottom:16px;">
+  <div class="chart-card-title" style="margin-bottom:6px;">Multi-table Excel export</div>
+  <div style="font-size:12px;color:var(--text-faint);margin-bottom:12px;">
+    Pick any number of tables (across any family) and download them all as one Excel workbook — one sheet per table, complete data, no row limit.
+    Tables over 1,048,576 rows (Excel's own per-sheet limit) are split across extra sheets automatically.
+  </div>
+  <div class="form-row" style="margin-bottom:10px;">
+    <input type="text" id="multi-search" class="field" placeholder="Filter table list" style="min-width:220px;">
+    <span class="meta-chip" id="multi-selected-count">0 selected</span>
+    <button class="btn-ghost" id="btn-multi-clear">Clear selection</button>
+  </div>
+  <div id="multi-table-list" style="max-height:260px; overflow-y:auto; border:1px solid var(--card-border); border-radius:8px; padding:10px;"></div>
+  <div class="form-row" style="margin-top:14px;">
+    <button class="btn-primary" id="btn-download-excel" style="--accent:#6D3FD1;" disabled><svg style="width:13px;height:13px;"><use href="#i-download"/></svg> Download Selected as Excel</button>
+  </div>
+</div>
+
+<div id="loading-overlay" class="loading-overlay"><div class="spinner"></div></div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/explorer.js"></script>
+{% endblock %}

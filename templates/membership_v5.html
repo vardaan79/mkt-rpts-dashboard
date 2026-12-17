@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Membership Card Dashboard (V5) — CUSTOM_MKT_RPTS</title>
+<link rel="stylesheet" href="/static/css/membership_v5.css">
+<script src="/static/js/plotly.min.js"></script>
+</head>
+<body>
+{% include "_icon_sprite.html" %}
+<button class="v5-menu-toggle" id="v5-menu-toggle" aria-label="Toggle menu"><svg style="width:18px;height:18px;"><use href="#i-grid"/></svg></button>
+<div id="v5-root">
+  <aside class="v5-sidebar" id="v5-sidebar">
+    <div class="v5-brand">
+      <div class="v5-brand-mark">V2</div>
+      <div>
+        <div class="v5-brand-title">V2Retail</div>
+        <div class="v5-brand-sub">Value Fashion for Family</div>
+      </div>
+    </div>
+    <a class="v5-back" href="/">← Back to main dashboard</a>
+    <nav class="v5-nav" id="v5-nav">
+      <button class="v5-nav-item active" data-tab="overview"><svg class="v5-nav-icon"><use href="#i-home"/></svg>Overview</button>
+      <button class="v5-nav-item" data-tab="card_sales"><svg class="v5-nav-icon"><use href="#i-cart"/></svg>Card Sales</button>
+      <button class="v5-nav-item" data-tab="customer_analytics"><svg class="v5-nav-icon"><use href="#i-users"/></svg>Customer Analytics</button>
+      <button class="v5-nav-item" data-tab="discount"><svg class="v5-nav-icon"><use href="#i-tag"/></svg>Discount &amp; Benefits</button>
+      <button class="v5-nav-item" data-tab="zone"><svg class="v5-nav-icon"><use href="#i-map"/></svg>Zone Performance</button>
+      <button class="v5-nav-item" data-tab="otp"><svg class="v5-nav-icon"><use href="#i-shield"/></svg>OTP &amp; Operations</button>
+      <button class="v5-nav-item" data-tab="cohort"><svg class="v5-nav-icon"><use href="#i-repeat"/></svg>Cohort &amp; Retention</button>
+      <button class="v5-nav-item" data-tab="reports"><svg class="v5-nav-icon"><use href="#i-download"/></svg>Reports &amp; Export</button>
+    </nav>
+    <div class="v5-sidebar-footer">Live · V2RETAIL.CUSTOM_MKT_RPTS<br>Membership Card V4 program data</div>
+  </aside>
+
+  <main class="v5-content">
+    <div class="v5-topbar">
+      <div class="v5-title-group">
+        <h1>Membership Card Dashboard (V5)</h1>
+        <div class="v5-subtitle" id="v5-section-subtitle">Performance, Customer Impact &amp; Business ROI</div>
+      </div>
+      <div class="v5-filters">
+        <div class="v5-date-chip"><svg style="width:13px;height:13px;"><use href="#i-calendar"/></svg> <input type="date" id="v5-start"> → <input type="date" id="v5-end"></div>
+        <select id="v5-zone"><option value="">All Zones</option></select>
+        <select id="v5-store"><option value="">All Stores</option></select>
+        <select id="v5-cust-type">
+          <option value="">Customer: All</option>
+          <option value="new">New</option>
+          <option value="existing">Existing</option>
+        </select>
+        <select id="v5-card-type"><option value="">All Card Types</option></select>
+        <button class="v5-btn v5-btn-primary" id="v5-apply">Apply</button>
+        <button class="v5-btn v5-btn-ghost" id="v5-reset">Reset</button>
+        <button class="v5-btn v5-btn-ghost" id="v5-refresh">↻ Refresh</button>
+        <span class="v5-live-pill"><span class="v5-live-dot"></span> LIVE</span>
+      </div>
+    </div>
+    <div class="v5-updated" id="v5-updated" style="margin-bottom:16px;">Last updated —</div>
+
+    <!-- ================= OVERVIEW ================= -->
+    <section class="v5-panel active" id="panel-overview">
+      <div class="v5-grid" id="ov-kpi-grid"></div>
+
+      <div class="v5-grid">
+        <div class="v5-card v5-s4">
+          <div class="v5-card-title">New vs Existing Customer Card Sales</div>
+          <div class="v5-chart-body" id="ov-donut"></div>
+        </div>
+        <div class="v5-card v5-s4">
+          <div class="v5-card-title">Card Sales Trend</div>
+          <div class="v5-chart-body" id="ov-trend"></div>
+        </div>
+        <div class="v5-card v5-s4">
+          <div class="v5-card-title">Membership Card Usage Funnel</div>
+          <div id="ov-funnel"></div>
+        </div>
+      </div>
+
+      <div class="v5-grid">
+        <div class="v5-card v5-s4">
+          <div class="v5-card-title">Cardholder vs Non-Cardholder Performance</div>
+          <div id="ov-cardholder-cmp"></div>
+        </div>
+        <div class="v5-card v5-s4">
+          <div class="v5-card-title">Discount Performance</div>
+          <div class="v5-stat-row" id="ov-disc-stats"></div>
+        </div>
+        <div class="v5-card v5-s4">
+          <div class="v5-card-title">Store Performance — Top 5 by Card Sales</div>
+          <div class="v5-table-wrap"><table class="v5-table" id="ov-top-stores"><thead></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <div class="v5-grid">
+        <div class="v5-card v5-s4">
+          <div class="v5-card-title">Key Business Impact (Membership Program)</div>
+          <div id="ov-business-impact"></div>
+        </div>
+        <div class="v5-card v5-s4">
+          <div class="v5-card-title">Customer Cohort — Sales per Cardholder (₹)</div>
+          <div id="ov-cohort"></div>
+        </div>
+        <div class="v5-card v5-s4">
+          <div class="v5-card-title">Alerts &amp; Insights <a class="v5-link" data-goto-tab="otp" href="#">View All →</a></div>
+          <div class="v5-alert-list" id="ov-alerts"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CARD SALES (Sales Trend) ================= -->
+    <section class="v5-panel" id="panel-card_sales">
+      <div class="v5-section-heading"><svg style="width:15px;height:15px;vertical-align:-3px;margin-right:4px;"><use href="#i-cart"/></svg>Membership Card Sales Trend</div>
+      <div class="v5-grid" id="cs-kpi-grid"></div>
+      <div class="v5-grid" id="cs-chart-grid"></div>
+    </section>
+
+    <!-- ================= CUSTOMER ANALYTICS (New vs Existing) ================= -->
+    <section class="v5-panel" id="panel-customer_analytics">
+      <div class="v5-section-heading"><svg style="width:15px;height:15px;vertical-align:-3px;margin-right:4px;"><use href="#i-users"/></svg>New vs Existing Customer Analysis</div>
+      <div class="v5-grid" id="ca-kpi-grid"></div>
+      <div class="form-row" style="margin:4px 0 14px;">
+        <select id="ca-granularity" style="border:1px solid var(--v5-border);border-radius:10px;padding:7px 10px;font-size:12.5px;">
+          <option value="daily" selected>Daily</option>
+          <option value="weekly">Weekly</option>
+          <option value="monthly">Monthly</option>
+        </select>
+      </div>
+      <div class="v5-grid" id="ca-chart-grid"></div>
+
+      <div class="v5-section-heading" style="margin-top:8px;"><svg style="width:15px;height:15px;vertical-align:-3px;margin-right:4px;"><use href="#i-sort"/></svg>Membership Card Usage Funnel</div>
+      <div class="v5-grid" id="ca-funnel-kpi-grid"></div>
+      <div class="v5-grid">
+        <div class="v5-card v5-s12">
+          <div class="v5-card-title">Cards Sold → Transacted → Used Discount → Repeat Purchasers</div>
+          <div id="ca-funnel-chart"></div>
+        </div>
+      </div>
+      <div class="v5-note" id="ca-funnel-note"></div>
+
+      <div class="v5-section-heading" style="margin-top:18px;"><svg style="width:15px;height:15px;vertical-align:-3px;margin-right:4px;"><use href="#i-users"/></svg>Cardholder vs Non-Cardholder Performance</div>
+      <div class="v5-card v5-s12" style="margin-bottom:16px;">
+        <div class="v5-card-title">Comparison table</div>
+        <div id="ca-cardholder-cmp"></div>
+      </div>
+    </section>
+
+    <!-- ================= DISCOUNT & BENEFITS ================= -->
+    <section class="v5-panel" id="panel-discount">
+      <div class="v5-section-heading"><svg style="width:15px;height:15px;vertical-align:-3px;margin-right:4px;"><use href="#i-tag"/></svg>Membership Discount Analytics</div>
+      <div class="v5-grid" id="disc-kpi-grid"></div>
+      <div class="v5-grid" id="disc-chart-grid"></div>
+    </section>
+
+    <!-- ================= ZONE PERFORMANCE ================= -->
+    <section class="v5-panel" id="panel-zone">
+      <div class="v5-section-heading"><svg style="width:15px;height:15px;vertical-align:-3px;margin-right:4px;"><use href="#i-map"/></svg>Zone Performance</div>
+      <div id="zone-highlights" style="margin-bottom:14px;display:flex;flex-wrap:wrap;gap:8px;"></div>
+      <div class="form-row" style="margin-bottom:14px;">
+        <select id="zone-sort-by" style="border:1px solid var(--v5-border);border-radius:10px;padding:7px 10px;font-size:12.5px;">
+          <option value="cards" selected>Sort: Cards Sold</option>
+          <option value="revenue">Sort: Card Revenue</option>
+          <option value="growth">Sort: Card Sales Growth</option>
+          <option value="penetration">Sort: Card Penetration</option>
+          <option value="discount">Sort: Membership Discount</option>
+        </select>
+      </div>
+      <div class="v5-grid" id="zone-chart-grid"></div>
+      <div class="v5-card v5-s12" style="margin-bottom:16px;">
+        <div class="v5-card-title">Zone performance table <button class="v5-btn v5-btn-ghost" id="zone-export">⬇ Export CSV</button></div>
+        <div class="v5-table-wrap"><table class="v5-table" id="zone-table"><thead></thead><tbody></tbody></table></div>
+      </div>
+      <div class="v5-note" id="zone-note"></div>
+    </section>
+
+    <!-- ================= OTP & OPERATIONS ================= -->
+    <section class="v5-panel" id="panel-otp">
+      <div class="v5-section-heading"><svg style="width:15px;height:15px;vertical-align:-3px;margin-right:4px;"><use href="#i-shield"/></svg>OTP &amp; Master-OTP Integrity</div>
+      <div class="v5-note" id="otp-note" style="margin-bottom:10px;"></div>
+      <div class="v5-grid" id="otp-kpi-grid"></div>
+      <div class="v5-grid" id="otp-chart-grid"></div>
+      <div id="otp-tables"></div>
+    </section>
+
+    <!-- ================= COHORT & RETENTION ================= -->
+    <section class="v5-panel" id="panel-cohort">
+      <div class="v5-section-heading"><svg style="width:15px;height:15px;vertical-align:-3px;margin-right:4px;"><use href="#i-repeat"/></svg>Customer Cohort Analysis</div>
+      <div class="v5-grid">
+        <div class="v5-card v5-s12">
+          <div class="v5-card-title">Spend per Cardholder by Acquisition-Month Cohort (₹)</div>
+          <div class="v5-chart-body" id="cohort-spend-chart"></div>
+        </div>
+      </div>
+      <div class="v5-grid">
+        <div class="v5-card v5-s12">
+          <div class="v5-card-title">Cohort Retention % (by months since card purchase)</div>
+          <div class="v5-chart-body" id="cohort-retention-chart"></div>
+        </div>
+      </div>
+      <div class="v5-card v5-s12" style="margin-bottom:16px;">
+        <div class="v5-card-title">Cohort table <button class="v5-btn v5-btn-ghost" id="cohort-export">⬇ Export CSV</button></div>
+        <div class="v5-table-wrap"><table class="v5-table" id="cohort-table"><thead></thead><tbody></tbody></table></div>
+      </div>
+      <div class="v5-note" id="cohort-note"></div>
+    </section>
+
+    <!-- ================= REPORTS & EXPORT ================= -->
+    <section class="v5-panel" id="panel-reports">
+      <div class="v5-section-heading"><svg style="width:15px;height:15px;vertical-align:-3px;margin-right:4px;"><use href="#i-download"/></svg>Reports &amp; Export</div>
+      <div class="v5-grid">
+        <div class="v5-card v5-s6">
+          <div class="v5-card-title">Zone performance table</div>
+          <div style="font-size:12.5px;color:var(--v5-text-dim);margin-bottom:10px;">Full zone-level breakdown for the selected range/filters.</div>
+          <button class="v5-btn v5-btn-primary" id="export-zone-2">⬇ Export CSV</button>
+        </div>
+        <div class="v5-card v5-s6">
+          <div class="v5-card-title">KPI summary (all sections)</div>
+          <div style="font-size:12.5px;color:var(--v5-text-dim);margin-bottom:10px;">Every KPI label/value currently shown across Overview, Card Sales, Customer Analytics, Discount and OTP.</div>
+          <button class="v5-btn v5-btn-primary" id="export-kpi-summary">⬇ Export CSV</button>
+        </div>
+        <div class="v5-card v5-s6">
+          <div class="v5-card-title">Cardholder vs Non-Cardholder comparison</div>
+          <div style="font-size:12.5px;color:var(--v5-text-dim);margin-bottom:10px;">The full comparison table shown on the Overview tab.</div>
+          <button class="v5-btn v5-btn-primary" id="export-cardholder-cmp">⬇ Export CSV</button>
+        </div>
+        <div class="v5-card v5-s6">
+          <div class="v5-card-title">Cohort table</div>
+          <div style="font-size:12.5px;color:var(--v5-text-dim);margin-bottom:10px;">Acquisition-month cohorts with M1-M6 spend and repeat %.</div>
+          <button class="v5-btn v5-btn-primary" id="export-cohort-2">⬇ Export CSV</button>
+        </div>
+      </div>
+      <div class="v5-note">Exports respect whatever Date Range / Zone / Store / Customer Type / Card Type filters are currently applied.</div>
+    </section>
+  </main>
+</div>
+<div class="v5-loading-overlay" id="v5-loading"><div class="v5-spinner"></div></div>
+<script src="/static/js/membership_v5.js"></script>
+</body>
+</html>

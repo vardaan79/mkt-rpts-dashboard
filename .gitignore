@@ -1,0 +1,13 @@
+auth_secret.json
+service/rajatverma_rsa.p8
+*.log
+__pycache__/
+*.pyc
+service/*.txt
+flask_service.log
+flask_stdout.log
+flask_stderr.log
+
+# local-only tunnel tooling (ngrok.yml holds a live authtoken; binaries are huge
+# and Windows-specific; none of this is needed on Vercel)
+tools/

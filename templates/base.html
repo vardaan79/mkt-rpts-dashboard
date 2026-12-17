@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}CUSTOM_MKT_RPTS Dashboard{% endblock %}</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<script src="/static/js/plotly.min.js"></script>
+</head>
+<body>
+{% include "_icon_sprite.html" %}
+<button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu"><svg style="width:18px;height:18px;"><use href="#i-grid"/></svg></button>
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">V2</div>
+      <div>
+        <div class="brand-title">V2 Retail</div>
+        <div class="brand-sub">CUSTOM_MKT_RPTS Live</div>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">Report Insights</div>
+      {% for key in families %}
+      <a class="nav-item {% if key == active_key %}active{% endif %}" href="/insights/{{ key }}" data-key="{{ key }}">
+        <span class="nav-dot" style="background:{{ theme[key].color }}"></span>
+        <span class="nav-label">{{ theme[key].label }}</span>
+      </a>
+      {% endfor %}
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">MKT Gifting</div>
+      <a class="nav-item {% if active_key == 'gift_store' %}active{% endif %}" href="/gift-tracker"><svg class="nav-icon"><use href="#i-gift"/></svg><span class="nav-label">Store Tracker</span></a>
+      <a class="nav-item {% if active_key == 'gift_dc' %}active{% endif %}" href="/gift-tracker/dc"><svg class="nav-icon"><use href="#i-grid"/></svg><span class="nav-label">DC &amp; Hub Stock</span></a>
+      <a class="nav-item {% if active_key == 'gift_do' %}active{% endif %}" href="/gift-tracker/do"><svg class="nav-icon"><use href="#i-repeat"/></svg><span class="nav-label">DO Details</span></a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">Customer</div>
+      <a class="nav-item {% if active_key == 'customer360' %}active{% endif %}" href="/customer360"><svg class="nav-icon"><use href="#i-search"/></svg><span class="nav-label">Customer 360</span></a>
+      <a class="nav-item {% if active_key == 'storeperf' %}active{% endif %}" href="/storeperf"><svg class="nav-icon"><use href="#i-store"/></svg><span class="nav-label">Store Performance</span></a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">Membership</div>
+      <a class="nav-item {% if active_key == 'membership_v5' %}active{% endif %}" href="/membership_v5"><svg class="nav-icon"><use href="#i-tag"/></svg><span class="nav-label">Membership Card Dashboard</span></a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">Tools</div>
+      <a class="nav-item" href="/schema"><svg class="nav-icon"><use href="#i-grid"/></svg><span class="nav-label">Schema Overview</span></a>
+      <a class="nav-item" href="/explorer"><svg class="nav-icon"><use href="#i-search"/></svg><span class="nav-label">Table Explorer</span></a>
+      <a class="nav-item" href="/groupby"><svg class="nav-icon"><use href="#i-grid"/></svg><span class="nav-label">Group By &amp; Aggregate</span></a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="side-profile">
+        <div class="avatar">RV</div>
+        <div>
+          <div class="side-profile-name">Rajat Verma</div>
+          <div class="side-profile-role"><span class="live-dot"></span>Live · {{ families|length }} families</div>
+        </div>
+      </div>
+      <a href="/logout" class="status-sub signout-link"><svg style="width:12px;height:12px;"><use href="#i-power"/></svg> Sign out</a>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div id="proud-banner" class="proud-banner" style="display:none;">
+      <span class="proud-ico"><svg style="width:20px;height:20px;"><use href="#i-award"/></svg></span>
+      <div class="proud-body">
+        <div class="proud-msg" id="proud-msg"></div>
+        <div class="proud-detail" id="proud-detail"></div>
+      </div>
+      <button class="proud-x" id="proud-x" title="Dismiss">✕</button>
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script>
+  (function () {
+    var sidebar = document.getElementById("sidebar");
+    var overlay = document.getElementById("sidebar-overlay");
+    var toggle = document.getElementById("menu-toggle");
+    function closeMenu() { sidebar.classList.remove("open"); overlay.classList.remove("show"); toggle.classList.remove("hide"); }
+    function openMenu() { sidebar.classList.add("open"); overlay.classList.add("show"); toggle.classList.add("hide"); }
+    toggle.addEventListener("click", function () {
+      sidebar.classList.contains("open") ? closeMenu() : openMenu();
+    });
+    overlay.addEventListener("click", closeMenu);
+    sidebar.querySelectorAll(".nav-item").forEach(function (a) {
+      a.addEventListener("click", closeMenu);
+    });
+  })();
+  // Proud Moments banner - fetches today's record announcement on every page load
+  (function () {
+    var el = document.getElementById("proud-banner");
+    if (!el) return;
+    fetch("/api/proud").then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.available || !d.message) return;
+      var sk = sessionStorage.getItem("proud_dismissed");
+      if (sk === d.key) return;
+      document.getElementById("proud-msg").textContent = d.message;
+      document.getElementById("proud-detail").textContent = d.detail || "";
+      el.style.display = "flex";
+      document.getElementById("proud-x").addEventListener("click", function () {
+        el.style.display = "none";
+        sessionStorage.setItem("proud_dismissed", d.key);
+      });
+    }).catch(function () { });
+  })();
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

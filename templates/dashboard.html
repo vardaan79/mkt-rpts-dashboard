@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ theme[active_key].label }} — CUSTOM_MKT_RPTS{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="breadcrumb" id="breadcrumb">Reports <span class="crumb-sep">›</span> Dynamic <span class="crumb-sep">›</span> Marketing</div>
+  <div class="title-row">
+    <div class="title-icon" id="page-icon" style="color:{{ theme[active_key].color }};background:color-mix(in srgb, {{ theme[active_key].color }} 16%, white);">
+      <svg style="width:22px;height:22px;"><use href="#{{ family_icon.get(active_key, 'i-grid') }}"/></svg>
+    </div>
+    <h1 id="page-title">{{ theme[active_key].label }}</h1>
+    <div class="title-actions">
+      <button class="btn-ghost" id="btn-refresh"><svg style="width:13px;height:13px;"><use href="#i-refresh"/></svg> Refresh</button>
+      <button class="btn-ghost" id="btn-export" title="Exports the complete raw underlying data for the selected date range, not just the summary charts"><svg style="width:13px;height:13px;"><use href="#i-download"/></svg> Export Raw Data</button>
+      <button class="btn-primary" id="btn-live" style="--accent:{{ theme[active_key].color }}"><span class="live-dot"></span> Live</button>
+    </div>
+  </div>
+  <div class="subtitle" id="page-subtitle">{{ theme[active_key].tagline }}</div>
+  <div class="meta-row">
+    <span class="meta-chip"><svg style="width:12px;height:12px;"><use href="#i-clock"/></svg>&nbsp;Data as of&nbsp;<b id="meta-asof">—</b></span>
+    <span class="meta-chip meta-note" id="meta-note" style="display:none"></span>
+    <span class="meta-chip filter-chip-row" id="date-filter-row" style="display:none;">
+      <label><svg style="width:12px;height:12px;vertical-align:-2px;"><use href="#i-calendar"/></svg> Range</label>
+      <input type="date" id="date-start" class="field" style="min-width:140px;">
+      <span style="color:var(--text-faint)">→</span>
+      <input type="date" id="date-end" class="field" style="min-width:140px;">
+      <button class="icon-btn" id="btn-apply-range" title="Apply"><svg style="width:13px;height:13px;"><use href="#i-chevron"/></svg></button>
+      <button class="icon-btn" id="btn-reset-range" title="Reset to default"><svg style="width:13px;height:13px;"><use href="#i-refresh"/></svg></button>
+    </span>
+  </div>
+</div>
+
+<div id="lookup-card" class="chart-card" style="display:none; margin-bottom:16px;">
+  <div class="chart-card-title" style="margin-bottom:10px;display:flex;align-items:center;gap:7px;"><svg style="width:15px;height:15px;"><use href="#i-search"/></svg> Customer OTP lookup</div>
+  <div class="form-row">
+    <input type="text" id="lookup-mobile" class="field" placeholder="10-digit mobile number" maxlength="10" style="min-width:200px;">
+    <button class="btn-primary" id="btn-lookup" style="--accent:{{ theme[active_key].color }}">Search</button>
+  </div>
+  <div id="lookup-note" style="font-size:12px;color:var(--text-faint);margin-top:8px;"></div>
+  <div id="lookup-result" style="margin-top:12px;"></div>
+</div>
+
+<div id="insight-strip" class="insight-strip" style="display:none;"></div>
+
+<div id="kpi-grid" class="kpi-grid"></div>
+<div id="chart-grid" class="chart-grid"></div>
+<div id="table-stack" class="table-stack"></div>
+<div id="loading-overlay" class="loading-overlay"><div class="spinner"></div></div>
+
+<div id="kpi-modal-overlay" class="kpi-modal-overlay">
+  <div class="kpi-modal">
+    <div class="kpi-modal-header">
+      <div class="kpi-modal-title" id="kpi-modal-title">—</div>
+      <button class="icon-btn" id="kpi-modal-close">✕</button>
+    </div>
+    <div class="kpi-modal-note" id="kpi-modal-note" style="display:none;"></div>
+    <div class="kpi-modal-body" id="kpi-modal-body"></div>
+    <div class="kpi-modal-footer">
+      <span class="meta-chip" id="kpi-modal-rowcount"></span>
+      <button class="btn-primary" id="kpi-modal-download" style="--accent:{{ theme[active_key].color }}"><svg style="width:13px;height:13px;"><use href="#i-download"/></svg> Download CSV</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.ACTIVE_FAMILY = {{ active_key | tojson }};</script>
+<script src="/static/js/app.js"></script>
+{% endblock %}

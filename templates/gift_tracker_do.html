@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}MKT Gift Tracker — DO Details — CUSTOM_MKT_RPTS{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="breadcrumb">Reports <span class="crumb-sep">›</span> Marketing <span class="crumb-sep">›</span> MKT Gift Tracker</div>
+  <div class="title-row">
+    <div class="title-icon" style="color:#7D2434;background:color-mix(in srgb, #7D2434 16%, white);"><svg style="width:20px;height:20px;"><use href="#i-repeat"/></svg></div>
+    <h1>Delivery Order (DO) Details</h1>
+    <div class="title-actions">
+      <button class="btn-ghost" id="gt-refresh"><svg style="width:13px;height:13px;"><use href="#i-refresh"/></svg> Refresh</button>
+      <a class="btn-primary" href="/gift-tracker/export/do.csv"><svg style="width:13px;height:13px;"><use href="#i-download"/></svg> Export CSV</a>
+    </div>
+  </div>
+  <div class="subtitle">Store-wise DO lines for these items, from the MKT_GIFT_ST_DO compiler (Snowflake-synced)</div>
+</div>
+
+<div class="gt-note-banner">
+  DO lines are sourced from the Gifting SARV DO-folder compiler, which historically has tracked
+  <strong>Lari Light</strong> dispatches most consistently, alongside a large volume of
+  <strong>MKT Gift Items</strong> lines. Leaflet/Umbrella DO lines will show here only when they
+  exist in that source &mdash; an empty filter result for those items reflects the source data,
+  not a dashboard gap.
+</div>
+
+<div class="table-card">
+  <div class="table-card-header">
+    <div class="chart-card-title">DO Lines</div>
+    <div class="chart-card-tools">
+      <span class="meta-chip" id="gt-do-row-count"></span>
+      <button class="btn-ghost" id="gt-clear-filters">&times; Clear column filters</button>
+    </div>
+  </div>
+  <div class="table-scroll" style="max-height:640px;overflow-y:auto;">
+    <table class="data-table" id="gt-do-table">
+      <thead>
+        <tr>
+          <th data-sort="DO_DATE">DO Date</th>
+          <th data-sort="STORE_CODE">Store</th>
+          <th data-sort="STORE_NAME">Store Name</th>
+          <th data-sort="ITEM_GROUP">Item</th>
+          <th data-sort="RECORD_TYPE">Type</th>
+          <th class="num" data-sort="QUANTITY">Quantity</th>
+          <th class="num" data-sort="ALLOC_QTY">Alloc Qty</th>
+          <th class="num" data-sort="DO_QTY">DO Qty</th>
+          <th class="num" data-sort="PENDING_QTY">Pending Qty</th>
+          <th data-sort="RDC">RDC</th>
+          <th data-sort="STO_DOC">STO Doc</th>
+        </tr>
+        <tr class="filter-row-head">
+          <th><input data-col="DO_DATE" placeholder="e.g. 2026-10"></th>
+          <th><input data-col="STORE_CODE" placeholder="Filter..."></th>
+          <th><input data-col="STORE_NAME" placeholder="Filter..."></th>
+          <th><select data-col="ITEM_GROUP" data-type="select"><option value="">All</option></select></th>
+          <th><select data-col="RECORD_TYPE" data-type="select"><option value="">All</option></select></th>
+          <th><div class="num-filter-pair">
+            <input class="num-filter" data-col="QUANTITY" data-type="num" data-bound="min" placeholder="&ge;">
+            <input class="num-filter" data-col="QUANTITY" data-type="num" data-bound="max" placeholder="&le;">
+          </div></th>
+          <th><div class="num-filter-pair">
+            <input class="num-filter" data-col="ALLOC_QTY" data-type="num" data-bound="min" placeholder="&ge;">
+            <input class="num-filter" data-col="ALLOC_QTY" data-type="num" data-bound="max" placeholder="&le;">
+          </div></th>
+          <th><div class="num-filter-pair">
+            <input class="num-filter" data-col="DO_QTY" data-type="num" data-bound="min" placeholder="&ge;">
+            <input class="num-filter" data-col="DO_QTY" data-type="num" data-bound="max" placeholder="&le;">
+          </div></th>
+          <th><div class="num-filter-pair">
+            <input class="num-filter" data-col="PENDING_QTY" data-type="num" data-bound="min" placeholder="&ge;">
+            <input class="num-filter" data-col="PENDING_QTY" data-type="num" data-bound="max" placeholder="&le;">
+          </div></th>
+          <th><input data-col="RDC" placeholder="Filter..."></th>
+          <th><input data-col="STO_DOC" placeholder="Filter..."></th>
+        </tr>
+      </thead>
+      <tbody id="gt-do-tbody"><tr><td class="gt-empty" colspan="11">Loading&hellip;</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="gt-loading" class="loading-overlay"><div class="spinner"></div></div>
+{% endblock %}
+{% block scripts %}
+<link rel="stylesheet" href="/static/css/gift_tracker.css">
+<script src="/static/js/gift_tracker_common.js"></script>
+<script src="/static/js/gift_tracker_do.js"></script>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}MKT Gift Tracker — DC & Hub Stock — CUSTOM_MKT_RPTS{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="breadcrumb">Reports <span class="crumb-sep">›</span> Marketing <span class="crumb-sep">›</span> MKT Gift Tracker</div>
+  <div class="title-row">
+    <div class="title-icon" style="color:#7D2434;background:color-mix(in srgb, #7D2434 16%, white);"><svg style="width:20px;height:20px;"><use href="#i-grid"/></svg></div>
+    <h1>DC &amp; Hub Stock</h1>
+    <div class="title-actions">
+      <button class="btn-ghost" id="gt-refresh"><svg style="width:13px;height:13px;"><use href="#i-refresh"/></svg> Refresh</button>
+      <a class="btn-primary" href="/gift-tracker/export/dc.csv"><svg style="width:13px;height:13px;"><use href="#i-download"/></svg> Export CSV</a>
+    </div>
+  </div>
+  <div class="subtitle">Distribution-centre and hub level current stock &mdash; as of <b id="gt-asof">&mdash;</b></div>
+</div>
+
+<div class="table-card" style="margin-bottom:22px;">
+  <div class="table-card-header"><div class="chart-card-title">Distribution Centres</div></div>
+  <div class="table-scroll">
+    <table class="data-table freeze-2" id="gt-dc-table">
+      <thead></thead>
+      <tbody id="gt-dc-tbody"><tr><td class="gt-empty" colspan="100">Loading&hellip;</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-card-header"><div class="chart-card-title">Hubs (in-transit staging)</div></div>
+  <div class="table-scroll">
+    <table class="data-table freeze-2" id="gt-hub-table">
+      <thead></thead>
+      <tbody id="gt-hub-tbody"><tr><td class="gt-empty" colspan="100">Loading&hellip;</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="gt-loading" class="loading-overlay"><div class="spinner"></div></div>
+{% endblock %}
+{% block scripts %}
+<link rel="stylesheet" href="/static/css/gift_tracker.css">
+<script src="/static/js/gift_tracker_common.js"></script>
+<script src="/static/js/gift_tracker_dc.js"></script>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Group By & Aggregate — CUSTOM_MKT_RPTS{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="breadcrumb">Reports <span class="crumb-sep">›</span> Tools <span class="crumb-sep">›</span> Group By &amp; Aggregate</div>
+  <div class="title-row">
+    <div class="title-icon" style="color:#6D3FD1;background:color-mix(in srgb, #6D3FD1 16%, white);"><svg style="width:20px;height:20px;"><use href="#i-grid"/></svg></div>
+    <h1>Group By &amp; Aggregate</h1>
+  </div>
+  <div class="subtitle">Any combination of group-by columns × any aggregate function, on any table.</div>
+</div>
+
+<div class="chart-card" style="margin-bottom:16px;">
+  <div class="chart-card-title" style="margin-bottom:12px;">Table &amp; filters</div>
+  <div class="form-row">
+    <select id="family-select" class="field"></select>
+    <select id="table-select" class="field"></select>
+    <span id="table-meta-info" class="meta-chip"></span>
+  </div>
+  <div id="filter-form" class="form-row" style="margin-top:12px; flex-wrap:wrap;"></div>
+
+  <div class="chart-card-title" style="margin:18px 0 12px;">Group &amp; aggregate</div>
+  <div class="form-row" style="flex-wrap:wrap;">
+    <select id="group-cols" class="field" multiple size="4" style="min-width:220px;"></select>
+    <select id="agg-col" class="field"></select>
+    <select id="agg-fn" class="field">
+      <option>SUM</option><option>AVG</option><option>MIN</option><option>MAX</option><option>COUNT</option>
+    </select>
+    <label class="meta-chip">Max rows <input type="number" id="limit-input" value="500" min="10" max="10000" step="10" class="inline-num"></label>
+  </div>
+  <div class="form-row" style="margin-top:14px;">
+    <button class="btn-primary" id="btn-run" style="--accent:#6D3FD1;" disabled><svg style="width:13px;height:13px;"><use href="#i-chevron"/></svg> Run group-by query</button>
+    <span class="meta-chip" id="hint">Set filters first — a filter form appears once a table is picked.</span>
+  </div>
+</div>
+
+<div id="result-area"></div>
+<div id="loading-overlay" class="loading-overlay"><div class="spinner"></div></div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/groupby.js"></script>
+{% endblock %}

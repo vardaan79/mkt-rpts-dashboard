@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in — CUSTOM_MKT_RPTS Dashboard</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<style>
+  body.login-body {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 16px; box-sizing: border-box;
+    background:
+      radial-gradient(1100px 520px at 104% -8%, rgba(110,30,43,0.09), transparent 60%),
+      radial-gradient(900px 460px at -8% 108%, rgba(37,99,212,0.06), transparent 55%),
+      #F6F5F8;
+    font-family: "Inter", -apple-system, "Segoe UI", sans-serif;
+  }
+  .login-wrap { position: relative; width: 380px; max-width: 100%; }
+
+  /* decorative brand watermark behind the card */
+  .login-glow {
+    position: absolute; top: -70px; left: 50%; transform: translateX(-50%);
+    width: 300px; height: 200px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(110,30,43,0.22), transparent);
+    filter: blur(10px); pointer-events: none;
+  }
+
+  .login-card {
+    position: relative;
+    width: 100%; background: #FFFFFF;
+    border-radius: 20px; border: 1px solid rgba(28,23,32,0.08);
+    padding: 36px 32px 32px; box-sizing: border-box;
+    box-shadow: 0 30px 80px rgba(28,16,28,0.14), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+  .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+  .login-brand-mark {
+    width: 44px; height: 44px; border-radius: 13px; font-size: 16px; font-weight: 800; letter-spacing: -0.03em;
+    background: linear-gradient(195deg, #7D2434 0%, #6E1E2B 46%, #4A1420 100%); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 16px rgba(110,30,43,0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+  .login-brand-title { font-weight: 700; font-size: 16px; color: #211A24; letter-spacing: -0.01em; }
+  .login-brand-sub {
+    font-size: 10.5px; color: #9A91A3; margin-top: 2px;
+    text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600;
+  }
+  .login-heading { font-size: 15px; font-weight: 700; color: #211A24; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .login-hint { font-size: 12.5px; color: #6D6475; margin: 0 0 20px; }
+
+  .login-field { margin-bottom: 16px; }
+  .login-field label {
+    display: block; font-size: 11px; font-weight: 700; color: #6D6475;
+    margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.07em;
+  }
+  .login-field input {
+    width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 11px;
+    border: 1px solid #DEDAE3; font-size: 14px; color: #211A24;
+    background: #FAF9FB; transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .login-field input:focus {
+    outline: none; background: #FFFFFF; border-color: #6E1E2B;
+    box-shadow: 0 0 0 4px rgba(110,30,43,0.14);
+  }
+  .login-error {
+    background: rgba(200,48,61,0.08); border: 1px solid rgba(200,48,61,0.3); color: #A82232;
+    font-size: 12.5px; font-weight: 600; padding: 10px 13px; border-radius: 10px; margin-bottom: 16px;
+  }
+  .login-btn {
+    width: 100%; padding: 12px; border-radius: 11px; border: none; cursor: pointer;
+    background: linear-gradient(160deg, #7D2434, #4A1420); color: #fff;
+    font-weight: 700; font-size: 14px; letter-spacing: 0.01em; font-family: inherit;
+    box-shadow: 0 8px 20px rgba(110,30,43,0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    transition: filter .15s ease, transform .1s ease;
+  }
+  .login-btn:hover { filter: brightness(1.08); }
+  .login-btn:active { transform: translateY(1px); }
+
+  .login-footer {
+    margin-top: 24px; text-align: center; font-size: 11px; color: #938E85;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .login-footer .live-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #34D399;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.2);
+  }
+</style>
+</head>
+<body class="login-body">
+  <div class="login-wrap">
+    <div class="login-glow"></div>
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-brand-mark">V2</div>
+        <div>
+          <div class="login-brand-title">V2 Retail</div>
+          <div class="login-brand-sub">CUSTOM_MKT_RPTS</div>
+        </div>
+      </div>
+      <h2 class="login-heading">Welcome back</h2>
+      <p class="login-hint">Sign in to access live marketing reports &amp; data tools.</p>
+      {% if error %}
+      <div class="login-error">{{ error }}</div>
+      {% endif %}
+      <form method="post">
+        <div class="login-field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autofocus required>
+        </div>
+        <button type="submit" class="login-btn">Sign in</button>
+      </form>
+    </div>
+    <div class="login-footer"><span class="live-dot"></span> Live Snowflake connection · Internal use only</div>
+  </div>
+</body>
+</html>

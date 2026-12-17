@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Store Performance — CUSTOM_MKT_RPTS{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="breadcrumb">Reports <span class="crumb-sep">›</span> Stores <span class="crumb-sep">›</span> Store Performance</div>
+  <div class="title-row">
+    <div class="title-icon" style="color:#0E8F56;background:color-mix(in srgb, #0E8F56 16%, white);"><svg style="width:20px;height:20px;"><use href="#i-store"/></svg></div>
+    <h1>Store Performance</h1>
+  </div>
+  <div class="subtitle">Network overview with filters · deep per-store analysis vs peer group &amp; parallel store · CRM campaign execution kit with segment base counts.</div>
+</div>
+
+<!-- filters -->
+<div class="chart-card sp-no-print" style="margin-bottom:18px;">
+  <div class="chart-card-title" style="margin-bottom:10px;">Filters</div>
+  <div class="form-row">
+    <label style="font-size:12px;color:var(--text-dim);">Range</label>
+    <input type="date" id="sp-start" class="field" style="min-width:140px;">
+    <span style="color:var(--text-faint)">→</span>
+    <input type="date" id="sp-end" class="field" style="min-width:140px;">
+    <select id="sp-zone" class="field" style="min-width:130px;"><option value="">All zones</option></select>
+    <select id="sp-region" class="field" style="min-width:130px;"><option value="">All regions</option></select>
+    <select id="sp-state" class="field" style="min-width:130px;"><option value="">All states</option></select>
+    <select id="sp-type" class="field" style="min-width:120px;"><option value="">All types</option></select>
+    <input type="text" id="sp-q" class="field" placeholder="Store codes (e.g. HN27 HM28)" style="min-width:180px;">
+    <button class="btn-primary" id="sp-apply">Apply</button>
+    <label style="font-size:12px;color:var(--text-dim);display:flex;align-items:center;gap:5px;">
+      <input type="checkbox" id="sp-active" checked> Active only
+    </label>
+  </div>
+</div>
+
+<!-- network KPIs -->
+<div id="sp-net-kpis" class="kpi-grid sp-no-print" style="margin-bottom:18px;"></div>
+
+<!-- overview table -->
+<div class="table-card sp-no-print" style="margin-bottom:24px;">
+  <div class="table-card-header">
+    <div class="chart-card-title">All stores — <span id="sp-range-label"></span></div>
+    <div class="chart-card-tools"><span class="meta-chip" id="sp-count"></span>
+      <button class="btn-ghost" id="sp-export"><svg style="width:13px;height:13px;"><use href="#i-download"/></svg> Export CSV</button></div>
+  </div>
+  <div class="table-scroll" style="max-height:520px;overflow-y:auto;">
+    <table class="data-table" id="sp-table">
+      <thead><tr>
+        <th>#</th><th>Store</th><th>Code</th><th>Zone</th><th>Region</th><th>State</th>
+        <th>Sale</th><th>Share %</th><th>Growth %</th><th>Bills</th><th>ABV</th>
+        <th>Sale/day</th><th>PSF</th><th>New cust</th><th>Loyal</th><th>Sale rank</th><th>ABV rank</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- analyser -->
+<div class="chart-card sp-no-print" style="margin-bottom:18px;">
+  <div class="chart-card-title" style="margin-bottom:10px;">Deep store analysis — enter store codes and Analyse!</div>
+  <div class="form-row">
+    <textarea id="sp-codes" class="field" rows="2" placeholder="Store codes separated by space or comma — e.g. HN27 HM28 HB54 HU98" style="min-width:420px;resize:vertical;"></textarea>
+    <select id="sp-months" class="field" style="min-width:170px;">
+      <option value="1">Last 1 month</option>
+      <option value="3">Last 3 months</option>
+      <option value="6" selected>Last 6 months</option>
+      <option value="12">Last 12 months</option>
+      <option value="24">Last 24 months</option>
+      <option value="inception">Since inception</option>
+    </select>
+    <button class="btn-primary" id="sp-analyse"><svg style="width:13px;height:13px;"><use href="#i-spark"/></svg> Analyse!</button>
+    <button class="btn-ghost" id="sp-export-pdf" style="display:none;"><svg style="width:13px;height:13px;"><use href="#i-download"/></svg> Export PDF report</button>
+  </div>
+  <div style="font-size:12px;color:var(--text-faint);margin-top:8px;">
+    Compares each store vs its peer group (same zone + region) and its official parallel (reference) store, ranks them, then builds the CRM campaign kit: customer segments with base counts + suggested campaigns for the period.
+  </div>
+</div>
+
+<!-- print-only report header, filled in by renderAnalysis() -->
+<div id="sp-print-head" style="display:none;">
+  <h1>Store Performance — Deep Analysis Report</h1>
+  <div class="sp-print-meta">
+    <div><b>Stores analysed:</b> <span id="sp-print-codes"></span></div>
+    <div><b>Period:</b> <span id="sp-print-period"></span></div>
+    <div><b>Generated:</b> <span id="sp-print-generated"></span></div>
+  </div>
+  <hr>
+</div>
+
+<div id="sp-analysis" style="display:none;"></div>
+
+<div id="sp-kit-card" class="table-card" style="display:none;margin-bottom:24px;">
+  <div class="table-card-header">
+    <div class="chart-card-title">🎯 CRM campaign execution kit — segments &amp; base counts</div>
+    <div class="chart-card-tools sp-no-print"><button class="btn-ghost" id="sp-kit-export">⬇ Export kit CSV</button></div>
+  </div>
+  <div id="sp-kit-summary" class="table-footer" style="margin-bottom:10px;"></div>
+  <div class="table-scroll"><table class="data-table" id="sp-kit-table">
+    <thead><tr><th>Segment</th><th>Base (customers)</th><th>Period spend</th><th>Stores</th>
+      <th>Suggested campaign</th><th>Offer</th><th>Channel</th><th>Priority</th><th>Est. commercials (55-60% DLR)</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+</div>
+
+<div id="sp-loading" class="loading-overlay sp-no-print"><div class="spinner"></div></div>
+{% endblock %}
+{% block scripts %}
+<style>
+  .growth-up { color:var(--up); font-weight:700; }
+  .growth-down { color:var(--down); font-weight:700; }
+  .sp-head { display:flex; align-items:center; gap:10px; margin:14px 0 10px; }
+  .sp-head h3 { margin:0; font-size:15px; }
+  .sp-pill { padding:2px 10px; border-radius:999px; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
+  .seg-chip { display:inline-block; padding:2px 8px; margin:2px; border-radius:8px; font-size:11px;
+    background:rgba(201,122,26,.12); border:1px solid rgba(201,122,26,.35); }
+
+  #sp-print-head h1 { margin:0 0 10px; font-size:20px; }
+  .sp-print-meta { font-size:12.5px; line-height:1.9; }
+  .sp-print-meta b { font-weight:700; }
+
+  @media print {
+    .sidebar, .menu-toggle, .sidebar-overlay, .sp-no-print { display: none !important; }
+    /* only the print header, the analysis cards and the campaign kit survive printing */
+    .content > *:not(#sp-print-head):not(#sp-analysis):not(#sp-kit-card) { display: none !important; }
+    #sp-print-head { display: block !important; }
+    body, .content { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+    #sp-print-head, #sp-analysis, #sp-kit-card { color: #111 !important; background: #fff !important; }
+    #sp-print-head hr { border: none; border-top: 1px solid #ccc; margin: 10px 0 16px; }
+    #sp-analysis .chart-card, #sp-kit-card {
+      background: #fff !important; border: 1px solid #ddd !important; box-shadow: none !important;
+      break-inside: avoid; page-break-inside: avoid; margin-bottom: 16px !important;
+    }
+    #sp-analysis h3, #sp-analysis .chart-card-title, #sp-kit-card .chart-card-title,
+    .kpi-label, .kpi-value, .kpi-sub, .meta-chip, table.data-table, table.data-table th, table.data-table td {
+      color: #111 !important;
+    }
+    .kpi-card, .meta-chip, .sp-pill, .seg-chip { background: #f3f4f6 !important; border-color: #ddd !important; }
+    .growth-up { color: #0a7a3d !important; }
+    .growth-down { color: #b3261e !important; }
+    table.data-table tbody tr:nth-child(even) td { background: #f8f9fb !important; }
+    .table-scroll { max-height: none !important; overflow: visible !important; }
+  }
+</style>
+<script src="/static/js/storeperf.js"></script>
+{% endblock %}

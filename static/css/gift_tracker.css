@@ -1,0 +1,112 @@
+/*
+  gift_tracker.css — page-specific styles for the MKT Gift Item Tracker
+  feature (Store Tracker / DC & Hub Stock / DO Details).
+
+  Deliberately does NOT redefine anything style.css already provides
+  (.kpi-card, .table-card, .data-table, .field, .btn-primary/.btn-ghost,
+  .meta-chip, .loading-overlay, etc.) — only the grouped-header/filter-row/
+  frozen-column/stock-pill machinery this feature needs that nothing else
+  in the app has. Colors are drawn from this app's own token palette
+  (style.css :root) rather than the standalone app's separate theme.
+*/
+
+/* ---------------- item series colors (reusing this app's own palette) ---------------- */
+.item-lari       { color: #2563D4; } /* var(--accent-2) */
+.item-leaflet    { color: #C97A1A; }
+.item-umbrella   { color: #0E8F56; } /* var(--up) */
+.item-mktgift    { color: #6D3FD1; }
+
+.gt-legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: 11.5px; color: var(--text-dim); }
+.gt-legend-dot { display: inline-flex; align-items: center; gap: 6px; }
+.gt-legend-dot::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+/* ---------------- per-column header filters ---------------- */
+table.data-table thead tr.filter-row-head th {
+  position: static; padding: 6px 8px; cursor: default;
+  background: var(--card); border-bottom: 1px solid var(--card-border);
+  text-transform: none; font-weight: 400;
+}
+table.data-table thead tr.filter-row-head input,
+table.data-table thead tr.filter-row-head select {
+  width: 100%; box-sizing: border-box; font-size: 11.5px; font-weight: 500;
+  color: var(--text); background: #FFFFFF; border: 1px solid var(--card-border-soft);
+  border-radius: 6px; padding: 4px 6px; min-width: 56px; font-family: inherit;
+}
+table.data-table thead tr.filter-row-head input::placeholder { color: var(--text-faint); }
+table.data-table thead tr.filter-row-head input.num-filter { text-align: right; min-width: 48px; }
+table.data-table thead tr.filter-row-head .num-filter-pair { display: flex; gap: 3px; }
+table.data-table thead tr.filter-row-head .num-filter-pair input.num-filter { min-width: 34px; }
+
+/* ---------------- Excel-style grouped headers ---------------- */
+table.data-table th.group-head {
+  position: static; text-align: center; background: #FAF8FA; cursor: default;
+}
+table.data-table th:not([data-sort]) { cursor: default; }
+.group-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 16px; height: 16px; margin-right: 6px; vertical-align: middle;
+  border: 1px solid var(--card-border); border-radius: 4px; background: var(--card);
+  color: var(--text); font-size: 12px; line-height: 1; font-weight: 700;
+  cursor: pointer; padding: 0;
+}
+.group-toggle:hover { background: #FAF8FA; }
+
+/* ---------------- stock pills + per-article value sub-line ---------------- */
+.stock-pill { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+.stock-pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; }
+.stock-pill.zero::before { background: var(--down); }
+.stock-pill.low::before { background: #C97A1A; }
+.stock-pill.ok::before { background: var(--up); }
+.sub-value {
+  font-size: 10px; font-weight: 500; color: var(--text-faint);
+  margin-top: 2px; font-variant-numeric: tabular-nums;
+}
+
+/* ---------------- frozen leading columns (Excel-style freeze panes) ---------------- */
+.freeze-2 th:nth-child(1), .freeze-2 td:nth-child(1),
+.freeze-2 th:nth-child(2), .freeze-2 td:nth-child(2) {
+  position: sticky; z-index: 2; background: var(--card);
+}
+.freeze-2 th:nth-child(1), .freeze-2 td:nth-child(1) { left: 0; width: 76px; min-width: 76px; max-width: 76px; }
+.freeze-2 th:nth-child(2), .freeze-2 td:nth-child(2) {
+  left: 76px; width: 150px; min-width: 150px; max-width: 150px;
+  box-shadow: 2px 0 4px -2px rgba(28, 16, 28, 0.12);
+}
+.freeze-2 thead tr.filter-row-head th:nth-child(1),
+.freeze-2 thead tr.filter-row-head th:nth-child(2) {
+  /* top:auto cancels the vertical stickiness the nth-child(1/2) sticky rule
+     above would otherwise inherit from style.css's `thead th{top:0}` rule —
+     the filter row itself is intentionally NOT pinned to the scroll-top
+     (only the real header row above it is), so these 2 cells should stick
+     horizontally only, in step with the rest of this row. */
+  z-index: 3; top: auto;
+}
+.freeze-2 tbody tr:nth-child(even) td:nth-child(1), .freeze-2 tbody tr:nth-child(even) td:nth-child(2) { background: rgba(28,23,32,0.015); }
+.freeze-2 tbody tr:hover td:nth-child(1), .freeze-2 tbody tr:hover td:nth-child(2) {
+  background: color-mix(in srgb, var(--accent) 5%, var(--card));
+}
+.freeze-2 td[colspan] { position: static; width: auto; max-width: none; box-shadow: none; }
+
+/* ---------------- row-click detail panel ---------------- */
+.detail-row td { background: #FAF8FA; }
+.detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 8px 4px; white-space: normal; }
+.detail-item { font-size: 12px; }
+.detail-item .k { color: var(--text-faint); display: block; }
+.detail-item .v { font-weight: 700; color: var(--text); }
+
+/* ---------------- misc table wrapper tweaks ---------------- */
+table.data-table th { white-space: normal; overflow-wrap: break-word; word-break: break-word; max-width: 120px; vertical-align: bottom; }
+table.data-table td { max-width: 150px; }
+table.data-table td:not(.num) { white-space: normal; overflow-wrap: break-word; word-break: break-word; }
+table.data-table td.num { white-space: nowrap; }
+td.gt-empty { text-align: center; color: var(--text-faint); padding: 24px; cursor: default; max-width: none; }
+
+/* numeric columns only — header and body text centered to each other;
+   text columns (store name, city, etc.) stay left-aligned, untouched */
+table.data-table th.num { text-align: center; }
+table.data-table td.num { text-align: center; }
+
+.gt-note-banner {
+  background: var(--card); border: 1px solid var(--card-border); border-left: 3px solid #C97A1A;
+  border-radius: 10px; padding: 12px 16px; font-size: 12px; color: var(--text-dim); margin-bottom: 16px;
+}

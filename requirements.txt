@@ -1,0 +1,5 @@
+flask>=3.0
+plotly>=6.0
+pandas
+snowflake-connector-python
+cryptography

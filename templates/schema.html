@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Schema Overview — CUSTOM_MKT_RPTS{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="breadcrumb">Reports <span class="crumb-sep">›</span> Tools <span class="crumb-sep">›</span> Schema Overview</div>
+  <div class="title-row">
+    <div class="title-icon" style="color:#0E8CAE;background:color-mix(in srgb, #0E8CAE 16%, white);"><svg style="width:20px;height:20px;"><use href="#i-grid"/></svg></div>
+    <h1>Schema Overview</h1>
+  </div>
+  <div class="subtitle">Every table in V2RETAIL.CUSTOM_MKT_RPTS, grouped by report family.</div>
+</div>
+
+<div class="chart-card" style="margin-bottom:16px;">
+  <div class="form-row">
+    <input type="text" id="search" class="field" placeholder="Search table name" style="min-width:260px;">
+    <span class="meta-chip" id="count-chip"></span>
+  </div>
+</div>
+
+<div class="chart-grid" style="margin-bottom:16px;">
+  <div class="chart-card" style="grid-column: span 6;">
+    <div class="chart-card-title" style="margin-bottom:10px;">Rows by family</div>
+    <div id="family-chart"></div>
+  </div>
+  <div class="chart-card" style="grid-column: span 6;">
+    <div class="chart-card-title" style="margin-bottom:10px;">Family summary</div>
+    <div class="table-scroll"><table class="data-table" id="family-table"><thead><tr><th>Family</th><th>Tables</th><th>Rows</th><th>MB</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-card-header"><div class="chart-card-title">All tables</div></div>
+  <div class="table-scroll"><table class="data-table" id="tables-table"><thead><tr><th>Family</th><th>Table</th><th>Rows</th><th>MB</th><th>Last altered</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div id="loading-overlay" class="loading-overlay"><div class="spinner"></div></div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/schema.js"></script>
+{% endblock %}

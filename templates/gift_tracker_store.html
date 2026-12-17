@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}MKT Gift Tracker — Store Tracker — CUSTOM_MKT_RPTS{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="breadcrumb">Reports <span class="crumb-sep">›</span> Marketing <span class="crumb-sep">›</span> MKT Gift Tracker</div>
+  <div class="title-row">
+    <div class="title-icon" style="color:#7D2434;background:color-mix(in srgb, #7D2434 16%, white);"><svg style="width:20px;height:20px;"><use href="#i-gift"/></svg></div>
+    <h1>Store-wise Gift Item Tracker</h1>
+    <div class="title-actions">
+      <button class="btn-ghost" id="gt-refresh"><svg style="width:13px;height:13px;"><use href="#i-refresh"/></svg> Refresh</button>
+      <a class="btn-primary" id="gt-export" href="/gift-tracker/export/stores.csv"><svg style="width:13px;height:13px;"><use href="#i-download"/></svg> Export CSV</a>
+    </div>
+  </div>
+  <div class="subtitle">Lari Light &middot; Leaflet &middot; Promotional Umbrella &middot; MKT Gift Items (slab-wise) &mdash; live stock as of <b id="gt-asof">&mdash;</b></div>
+  <div class="gt-legend">
+    <span class="gt-legend-dot item-lari">Lari Light</span>
+    <span class="gt-legend-dot item-leaflet">Leaflet</span>
+    <span class="gt-legend-dot item-umbrella">Promotional Umbrella</span>
+    <span class="gt-legend-dot item-mktgift">MKT Gift Items</span>
+  </div>
+</div>
+
+<div id="gt-kpi-grid" class="kpi-grid" style="margin-bottom:18px;"></div>
+
+<div class="chart-card" style="margin-bottom:18px;">
+  <div class="form-row">
+    <input type="text" id="gt-search" class="field" placeholder="Quick search across all columns..." style="min-width:260px;">
+    <label style="font-size:12px;color:var(--text-dim);display:flex;align-items:center;gap:5px;">
+      <input type="checkbox" id="gt-show-all-stores"> Show all master stores
+    </label>
+    <label style="font-size:12px;color:var(--text-dim);display:flex;align-items:center;gap:5px;">
+      <input type="checkbox" id="gt-show-zero-articles"> Show MKT Gift articles with 0 stock everywhere
+    </label>
+    <button class="btn-ghost" id="gt-clear-filters">&times; Clear column filters</button>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-card-header">
+    <div class="chart-card-title">Stores</div>
+    <div class="chart-card-tools"><span class="meta-chip" id="gt-row-count"></span></div>
+  </div>
+  <div class="table-scroll" style="max-height:640px;overflow-y:auto;">
+    <table class="data-table freeze-2" id="gt-store-table">
+      <thead></thead>
+      <tbody id="gt-store-tbody"><tr><td class="gt-empty" colspan="100">Loading live data from Snowflake&hellip;</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="gt-loading" class="loading-overlay"><div class="spinner"></div></div>
+{% endblock %}
+{% block scripts %}
+<link rel="stylesheet" href="/static/css/gift_tracker.css">
+<script src="/static/js/gift_tracker_common.js"></script>
+<script src="/static/js/gift_tracker_store.js"></script>
+{% endblock %}
